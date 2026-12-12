@@ -1,0 +1,11 @@
+{
+  "regions": ["iad1"],
+  "functions": { "api/*.js": { "maxDuration": 10 } },
+  "rewrites": [
+    { "source": "/ask", "destination": "/api/ask" },
+    { "source": "/time", "destination": "/api/time" },
+    { "source": "/ip", "destination": "/api/ip" },
+    { "source": "/health", "destination": "/api/health" },
+    { "source": "/", "destination": "/api/health" }
+  ]
+}
