@@ -1,0 +1,44 @@
+node_modules
+.env
+
+# ============================================================
+# ASK RELAY: SETUP NOTES (comments only, git ignores these)
+# ============================================================
+# What it is: relay.js fires the OpenSea ask from a different IP
+# than the main bot. Wallets rotate local, relay, local, relay.
+# If the relay fails or is late (start+450ms), that wallet asks
+# locally as before.
+#
+# FILES (repo root): relay.js, package.json, .gitignore
+#
+# RENDER (relay host)
+#  1. New > Web Service > connect this private repo > Free instance
+#  2. Build command: npm install
+#     Start command: node relay.js
+#  3. Environment variables (do NOT set PORT):
+#       RELAY_SECRET = long random string, no spaces or commas
+#       RELAY_KEYS   = OpenSea API keys, comma-separated,
+#                      NOT the ones on the main server
+#  4. Health check path: /health
+#  5. Open https://<service>.onrender.com/health -> {"ok":true,...}
+#
+# KEEP IT AWAKE (free Render sleeps after ~15 min idle)
+#  - UptimeRobot HTTP monitor on /health every 5 min
+#  - Open /health yourself a few minutes before every test/drop
+#
+# RAILWAY (main bot)
+#  1. RELAY_URLS   = https://<service>.onrender.com
+#     RELAY_SECRET = same string as on the relay
+#  2. Redeploy. Boot log must show: ask relays: r1=...
+#
+# TEST (same test-drop flow, same 10 wallets)
+#  - ASK log lines show via=local or via=r1
+#  - ros = OpenSea answer time measured at the relay
+#  - ret = when the main server got it (includes hop back)
+#  - Compare relay ros against local "answered" numbers
+#  - Worst answer ~420ms -> ~270ms or less, both groups in short
+#    staircases = IP was the queue, add more relays
+#  - Still ~10 steps across both groups = per drop/account, pivot
+#  - "relay r1 unreachable" in logs = all wallets ask locally
+#
+# NEVER commit keys or the secret to this repo.
