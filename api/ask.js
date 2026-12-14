@@ -1,3 +1,5 @@
+// yeah, gotta reserve my comment. 
+
 const { configured, runAsk, sameSecret, send, readJson, validJob } = require('../lib/core.js');
 
 module.exports = async (req, res) => {
